@@ -289,7 +289,11 @@ pub fn start() {
 }
 
 fn set_hidden_all() {
-    dom::set_hidden("viewDash", false);
+    let active = dom::document()
+        .document_element()
+        .and_then(|e| e.get_attribute("data-project-active"))
+        .as_deref() == Some("true");
+    dom::set_hidden("viewDash", !active);
     if let Some(b) = dom::document().get_element_by_id("boot") {
         b.remove();
     }
