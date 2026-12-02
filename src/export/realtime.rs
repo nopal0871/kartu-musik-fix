@@ -148,7 +148,9 @@ pub async fn run(
                 fade: 1.0 - fg,
                 fade_color: cfg.fade_color,
             };
-            if animated_art { scene.touch(); }
+            if animated_art {
+                scene.touch();
+            }
             renderer.draw(&ctx, cfg.w, cfg.h, &*tpl, &scene, &frame, orient);
             progress(format!(
                 "Merekam {} / {}",
