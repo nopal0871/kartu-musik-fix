@@ -99,6 +99,8 @@ async fn encode_all(
     let cfg = &job.cfg;
     let fps = cfg.fps as f64;
     let renderer = Renderer::new();
+    let mut scene = job.scene.clone();
+    let animated_art = scene.art.as_ref().map(|img| img.animated).unwrap_or(false);
     let mut an = Analyzer::new();
     let mut spec = Spectrum::default();
     let decay = 0.55_f64.powf(60.0 / fps);
@@ -175,7 +177,10 @@ async fn encode_all(
             fade: 1.0 - fg,
             fade_color: cfg.fade_color,
         };
-        renderer.draw(ctx, cfg.w, cfg.h, &*job.tpl, &job.scene, &frame, job.orient);
+        if animated_art {
+            scene.touch();
+        }
+        renderer.draw(ctx, cfg.w, cfg.h, &*job.tpl, &scene, &frame, job.orient);
         enc.add_frame((i as f64 * 1e6 / fps).round(), i % (cfg.fps * 2) == 0)?;
         feed_audio(t + 1.0, enc)?;
 

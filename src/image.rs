@@ -14,6 +14,8 @@ pub struct Img {
     pub src: ImgSrc,
     pub w: f64,
     pub h: f64,
+    /// True only for an original animated image (currently GIF cover files).
+    pub animated: bool,
 }
 
 impl Img {
@@ -23,6 +25,7 @@ impl Img {
             src: ImgSrc::Canvas(cv),
             w,
             h,
+            animated: false,
         }
     }
 
@@ -41,6 +44,7 @@ impl Img {
             src: ImgSrc::Image(el),
             w,
             h,
+            animated: false,
         })
     }
 

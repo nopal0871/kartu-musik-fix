@@ -81,7 +81,12 @@ impl App {
                 paint_bg_ui(self);
             }
         }
-        by_id::<HtmlButtonElement>("artCrop").set_disabled(self.origs[0].is_none());
+        by_id::<HtmlButtonElement>("artCrop").set_disabled(
+            self.origs[0]
+                .as_ref()
+                .map(|o| o.img.animated)
+                .unwrap_or(true),
+        );
         by_id::<HtmlButtonElement>("bgCrop").set_disabled(self.origs[1].is_none());
         self.scene.touch();
     }
@@ -100,10 +105,18 @@ pub fn recrop_bg(app: &Shared) {
     paint_bg_ui(&a);
 }
 
+fn is_gif(f: &File) -> bool {
+    f.type_().eq_ignore_ascii_case("image/gif") || f.name().to_ascii_lowercase().ends_with(".gif")
+}
+
 fn load_art(app: &Shared, f: File) {
     load_image_file(app, Key::Art, f);
 }
 fn load_bg(app: &Shared, f: File) {
+    if is_gif(&f) {
+        toast("GIF hanya bisa digunakan sebagai foto album. Latar belakang harus gambar diam.");
+        return;
+    }
     load_image_file(app, Key::Bg, f);
 }
 
@@ -111,7 +124,7 @@ fn load_image_file(app: &Shared, key: Key, f: File) {
     let app = app.clone();
     spawn_local(async move {
         let url = web_sys::Url::create_object_url_with_blob(&f).unwrap_or_default();
-        let img = match Img::load(&url).await {
+        let mut img = match Img::load(&url).await {
             Ok(i) => i,
             Err(_) => {
                 let _ = web_sys::Url::revoke_object_url(&url);
@@ -120,6 +133,8 @@ fn load_image_file(app: &Shared, key: Key, f: File) {
             }
         };
         let (iw, ih) = (img.w, img.h);
+        let animated = key == Key::Art && is_gif(&f);
+        img.animated = animated;
         let mismatch;
         {
             let mut a = app.borrow_mut();
@@ -128,19 +143,29 @@ fn load_image_file(app: &Shared, key: Key, f: File) {
                     let _ = web_sys::Url::revoke_object_url(&old.url);
                 }
             }
+            let img = Rc::new(img);
             a.origs[key.idx()] = Some(Orig {
-                img: Rc::new(img),
+                img: img.clone(),
                 url,
                 name: f.name(),
                 crop: None,
             });
-            a.apply_crop_to(key, Crop::centered(iw, ih));
+            if animated {
+                // Preserve the original <img>; canvas-cropping would freeze its first frame.
+                a.scene.art = Some(img.clone());
+                a.scene.art_custom = true;
+                dom::set_bg_image(&html("artThumb"), &img.thumb_data_url(128));
+                by_id::<HtmlButtonElement>("artCrop").set_disabled(true);
+                a.scene.touch();
+            } else {
+                a.apply_crop_to(key, Crop::centered(iw, ih));
+            }
             dom::set_text(
                 if key == Key::Art { "artName" } else { "bgName" },
                 &f.name(),
             );
             let want = target(key, a.orient).0;
-            mismatch = ((iw / ih) - want).abs() / want > 0.02;
+            mismatch = !animated && ((iw / ih) - want).abs() / want > 0.02;
         }
         if mismatch {
             open_crop(&app, key);
@@ -180,6 +205,10 @@ pub fn open_crop(app: &Shared, key: Key) {
     let Some(o) = a.origs[key.idx()].as_ref() else {
         return;
     };
+    if o.img.animated {
+        toast("Crop manual tidak tersedia untuk GIF agar animasinya tetap bergerak.");
+        return;
+    }
     let win = dom::window();
     let (iw_, ih_) = (
         win.inner_width()

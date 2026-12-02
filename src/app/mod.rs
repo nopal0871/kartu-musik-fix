@@ -207,6 +207,17 @@ impl App {
     }
 
     fn draw_visible(&mut self, now: f64) {
+        // Invalidate the existing static-layer cache while a GIF cover advances.
+        // Renderer and template drawing code remain unchanged.
+        if self
+            .scene
+            .art
+            .as_ref()
+            .map(|img| img.animated)
+            .unwrap_or(false)
+        {
+            self.scene.touch();
+        }
         self.step_spectrum(now);
         let t = (now - self.t0) / 1000.0;
         let f = self.frame(t);
@@ -220,7 +231,15 @@ impl App {
             let (w, h) = self.orient.dims(PREVIEW_SHORT);
             self.r_prev
                 .draw(&self.prev_ctx, w, h, &*tpl, &self.scene, &f, self.orient);
-            self.draw_thumbs();
+            if !self
+                .scene
+                .art
+                .as_ref()
+                .map(|img| img.animated)
+                .unwrap_or(false)
+            {
+                self.draw_thumbs();
+            }
         }
     }
 
@@ -282,7 +301,12 @@ pub fn start() {
 }
 
 fn set_hidden_all() {
-    dom::set_hidden("viewDash", false);
+    let active = dom::document()
+        .document_element()
+        .and_then(|e| e.get_attribute("data-project-active"))
+        .as_deref()
+        == Some("true");
+    dom::set_hidden("viewDash", !active);
     if let Some(b) = dom::document().get_element_by_id("boot") {
         b.remove();
     }
@@ -583,7 +607,12 @@ pub fn paint_bg_ui(a: &App) {
 
 pub fn show_view(app: &Shared, player: bool) {
     app.borrow_mut().view_player = player;
-    dom::set_hidden("viewDash", player);
+    let project_active = dom::document()
+        .document_element()
+        .and_then(|e| e.get_attribute("data-project-active"))
+        .as_deref()
+        == Some("true");
+    dom::set_hidden("viewDash", player || !project_active);
     dom::set_hidden("viewPlayer", !player);
     let (on, off) = if player {
         ("st2", "st1")
@@ -603,8 +632,12 @@ fn input_value(id: &str) -> String {
 }
 
 fn wire_dashboard(app: &Shared) {
-    listen_id("openTemplates", "click", |_| dom::set_hidden("templateSheet", false));
-    listen_id("closeTemplates", "click", |_| dom::set_hidden("templateSheet", true));
+    listen_id("openTemplates", "click", |_| {
+        dom::set_hidden("templateSheet", false)
+    });
+    listen_id("closeTemplates", "click", |_| {
+        dom::set_hidden("templateSheet", true)
+    });
     for (id, is_title) in [("f-title", true), ("f-artist", false)] {
         let a = app.clone();
         listen_id(id, "input", move |_| {

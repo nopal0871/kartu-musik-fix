@@ -1,4 +1,4 @@
-# Kartu Musik iOS
+# Kartu Musik
 
 Buat kartu pemutar musik bergaya **Android**, **iOS**, atau **Instagram**, lalu simpan sebagai video sepanjang lagu
 (MP4/WebM, lengkap dengan suara, fade, dan spektrum). Semuanya berjalan di browser; tidak ada server dan tidak ada
@@ -43,6 +43,7 @@ src/paint/       trait Painter + implementasi Canvas2D + Mock untuk tes
 src/render.rs    renderer tunggal (pratinjau, katalog, player, ekspor) dengan cache lapisan statis
 src/export/      ekspor cepat (WebCodecs) dan cadangan real-time
 src/app/         perekat DOM, audio, gambar/crop
+web/project-dashboard.js  dashboard project dan penyimpanan IndexedDB lokal
 web/             index.html, style.css, bridge.js (WebCodecs/MediaRecorder/WebAudio), vendor muxer, aset
 ```
 

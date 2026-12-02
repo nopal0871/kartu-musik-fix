@@ -116,8 +116,8 @@ macro_rules! register_templates {
 }
 
 register_templates! {
-    android => android::Android,
     ios => ios::Ios,
+    android => android::Android,
     ig => ig::Ig::new(),
 }
 
