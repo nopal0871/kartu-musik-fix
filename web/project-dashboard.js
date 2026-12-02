@@ -146,6 +146,11 @@ async function openProject(id) {
   if (orient) orient.click();
   const bg = document.querySelector('#bgSeg [data-mode="' + (p.bgMode || 'album') + '"]');
   if (bg) bg.click();
+  await restoreFile('artFile', p.artFile);
+  await restoreFile('bgFile', p.bgFile);
+  await restoreFile('audFile', p.audioFile);
+  // Audio loading may infer a title from its filename; restore the user's
+  // saved text and settings after all asset handlers have run.
   for (const [id, value] of Object.entries(p.values || {})) {
     const el = $(id); if (el && el.type !== 'file') {
       el.value = value;
@@ -153,9 +158,6 @@ async function openProject(id) {
       el.dispatchEvent(new Event('change', { bubbles: true }));
     }
   }
-  await restoreFile('artFile', p.artFile);
-  await restoreFile('bgFile', p.bgFile);
-  await restoreFile('audFile', p.audioFile);
   setProjectPage(true);
 }
 document.addEventListener('input', e => { if (e.target.closest('#viewDash')) scheduleSave(); });
