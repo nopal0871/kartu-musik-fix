@@ -82,7 +82,10 @@ impl App {
             }
         }
         by_id::<HtmlButtonElement>("artCrop").set_disabled(
-            self.origs[0].as_ref().map(|o| o.img.animated).unwrap_or(true),
+            self.origs[0]
+                .as_ref()
+                .map(|o| o.img.animated)
+                .unwrap_or(true),
         );
         by_id::<HtmlButtonElement>("bgCrop").set_disabled(self.origs[1].is_none());
         self.scene.touch();
