@@ -63,8 +63,9 @@ function snapshot(project) {
   const orientation = document.querySelector('#orSeg [aria-pressed="true"]')?.dataset.orient || 'portrait';
   const bgMode = document.querySelector('#bgSeg [aria-pressed="true"]')?.dataset.mode || 'album';
   return {
-    ...project, values, template: selectedTemplate, orientation, bgMode,
+    ...project, values: { ...(project.values || {}), ...values }, template: selectedTemplate, orientation, bgMode,
     artFile: project.artFile || null, bgFile: project.bgFile || null, audioFile: project.audioFile || null,
+    name: (values['f-title'] || project.name || 'Project tanpa judul').trim() || 'Project tanpa judul',
     updatedAt: Date.now()
   };
 }
@@ -155,6 +156,7 @@ async function openProject(id) {
   setProjectPage(true);
 }
 document.addEventListener('input', e => { if (e.target.closest('#viewDash')) scheduleSave(); });
+document.addEventListener('click', e => { if (e.target.closest('#viewDash, #catalog')) scheduleSave(); });
 document.addEventListener('change', e => {
   const el = e.target;
   if (el.id === 'bgFile') {
