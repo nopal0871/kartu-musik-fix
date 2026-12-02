@@ -97,13 +97,14 @@ pub async fn run(
             ending.clone(),
             spec.clone(),
         );
-        let (tpl, scene, orient, cancel, progress) = (
+        let (tpl, mut scene, orient, cancel, progress) = (
             job.tpl.clone(),
             job.scene.clone(),
             job.orient,
             job.cancel.clone(),
             job.progress.clone(),
         );
+        let animated_art = scene.art.as_ref().map(|img| img.animated).unwrap_or(false);
         let graph_js = graph.clone();
         let cfg = cfg.clone();
         Closure::<dyn FnMut()>::new(move || {
@@ -147,6 +148,7 @@ pub async fn run(
                 fade: 1.0 - fg,
                 fade_color: cfg.fade_color,
             };
+            if animated_art { scene.touch(); }
             renderer.draw(&ctx, cfg.w, cfg.h, &*tpl, &scene, &frame, orient);
             progress(format!(
                 "Merekam {} / {}",
