@@ -188,3 +188,18 @@ canvas.stage{
 .tpl-tag{font-size:11px;font-weight:500;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
 .tpl-card[aria-pressed="true"] .tpl-tag{border-color:var(--accent);color:var(--accent)}
 @media (prefers-reduced-motion:no-preference){ .tpl-card{transition:border-color .15s, box-shadow .15s} }
+
+
+/* ===== Dashboard project (separate from the existing editor and templates) ===== */
+.project-home{max-width:900px;margin:12px auto 40px}
+.project-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.project-head h2{font-family:var(--font-display);font-size:24px;letter-spacing:-.02em;margin:0}
+.project-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.project-card{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-radius:15px;background:var(--surface);min-width:0}
+.project-cover{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;background:var(--surface-2)}
+.project-card h3{font-size:16px;margin:0;overflow-wrap:anywhere}
+.project-card p{font-size:12.5px;color:var(--muted);margin:0}
+.project-card-actions{display:flex;gap:8px;margin-top:auto}
+.project-card-actions button{flex:1;padding:8px 10px;font-size:13px}
+.project-empty{padding:36px 18px;text-align:center;border:1px dashed var(--line);border-radius:15px;color:var(--muted)}
+.project-privacy{margin-top:18px;text-align:center}
