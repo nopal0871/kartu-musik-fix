@@ -177,7 +177,9 @@ async fn encode_all(
             fade: 1.0 - fg,
             fade_color: cfg.fade_color,
         };
-        if animated_art { scene.touch(); }
+        if animated_art {
+            scene.touch();
+        }
         renderer.draw(ctx, cfg.w, cfg.h, &*job.tpl, &scene, &frame, job.orient);
         enc.add_frame((i as f64 * 1e6 / fps).round(), i % (cfg.fps * 2) == 0)?;
         feed_audio(t + 1.0, enc)?;
