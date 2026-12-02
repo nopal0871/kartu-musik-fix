@@ -100,7 +100,7 @@ async function renderList() {
     const date = document.createElement('p'); date.textContent = 'Diperbarui ' + new Date(p.updatedAt).toLocaleString('id-ID');
     const actions = document.createElement('div'); actions.className = 'project-card-actions';
     const open = document.createElement('button'); open.className = 'btn primary'; open.type = 'button'; open.textContent = 'Buka';
-    open.addEventListener('click', () => openProject(p.id));
+    open.addEventListener('click', () => navigateProject(p.id));
     const del = document.createElement('button'); del.className = 'btn'; del.type = 'button'; del.textContent = 'Hapus';
     del.addEventListener('click', async () => {
       if (!confirm('Hapus project ini dari penyimpanan perangkat?')) return;
@@ -117,12 +117,15 @@ function setProjectPage(active) {
   $('st1').setAttribute('aria-current', 'step'); $('st2').removeAttribute('aria-current');
   window.scrollTo(0, 0);
 }
+function navigateProject(id) {
+  location.href = location.pathname + '?project=' + encodeURIComponent(id);
+}
 async function newProject() {
   const p = { id: crypto.randomUUID(), name: 'Project baru', createdAt: Date.now(), updatedAt: Date.now(),
     values: {}, template: 'ios', orientation: 'portrait', bgMode: 'album',
     artFile: null, bgFile: null, audioFile: null };
   await putProject(p);
-  await openProject(p.id);
+  navigateProject(p.id);
 }
 async function restoreFile(id, file) {
   if (!file) return;
@@ -173,7 +176,18 @@ document.addEventListener('change', e => {
   if (el.closest('#viewDash')) scheduleSave();
 }, true);
 $('newProject').addEventListener('click', newProject);
-window.addEventListener('kartu-musik-ready', () => { ready = true; });
+$('backBtn').addEventListener('click', async () => {
+  setProjectPage(false);
+  await saveActive();
+  activeId = null;
+  history.replaceState(null, '', location.pathname);
+  await renderList();
+});
+window.addEventListener('kartu-musik-ready', () => {
+  ready = true;
+  const projectId = new URLSearchParams(location.search).get('project');
+  if (projectId) openProject(projectId).catch(console.error);
+});
 document.documentElement.dataset.projectActive = 'false';
 $('projectHome').hidden = false;
 $('viewDash').hidden = true;
