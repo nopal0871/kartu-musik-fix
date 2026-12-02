@@ -207,6 +207,11 @@ impl App {
     }
 
     fn draw_visible(&mut self, now: f64) {
+        // Invalidate the existing static-layer cache while a GIF cover advances.
+        // Renderer and template drawing code remain unchanged.
+        if self.scene.art.as_ref().map(|img| img.animated).unwrap_or(false) {
+            self.scene.touch();
+        }
         self.step_spectrum(now);
         let t = (now - self.t0) / 1000.0;
         let f = self.frame(t);
