@@ -95,7 +95,7 @@ async function renderList() {
   for (const p of projects) {
     const card = document.createElement('article'); card.className = 'project-card';
     const img = document.createElement('img'); img.className = 'project-cover'; img.alt = '';
-    if (p.artFile) img.src = URL.createObjectURL(p.artFile);
+    if (p.artFile) { const url = URL.createObjectURL(p.artFile); img.onload = () => URL.revokeObjectURL(url); img.src = url; }
     const title = document.createElement('h3'); title.textContent = p.name || 'Project tanpa judul';
     const date = document.createElement('p'); date.textContent = 'Diperbarui ' + new Date(p.updatedAt).toLocaleString('id-ID');
     const actions = document.createElement('div'); actions.className = 'project-card-actions';
@@ -176,7 +176,7 @@ document.addEventListener('change', e => {
   if (el.closest('#viewDash')) scheduleSave();
 }, true);
 $('newProject').addEventListener('click', newProject);
-$('backBtn').addEventListener('click', async () => {
+$('backToProjects').addEventListener('click', async () => {
   setProjectPage(false);
   await saveActive();
   activeId = null;
