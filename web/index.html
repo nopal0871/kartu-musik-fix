@@ -15,7 +15,7 @@
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1>Kartu Musik iOS</h1>
+      <h1>Kartu Musik</h1>
       <p>Atur kartu pemutar, lalu simpan sebagai video 9:16 sepanjang lagu.</p>
     </div>
     <ol class="steps" aria-label="Langkah">
@@ -26,6 +26,16 @@
 
   <main>
     <p id="boot" class="mini" role="status">Memuat aplikasi</p>
+
+    <section id="projectHome" class="project-home" aria-label="Dashboard project">
+      <div class="project-head">
+        <div><h2>Project Anda</h2><p class="mini">Semua project tersimpan secara lokal di perangkat ini.</p></div>
+        <button type="button" class="btn primary" id="newProject">+ Buat project</button>
+      </div>
+      <div id="projectList" class="project-list"></div>
+      <p id="projectEmpty" class="project-empty">Belum ada project. Buat project pertama untuk mulai membuat kartu musik.</p>
+      <p class="mini project-privacy">Foto, audio, dan pengaturan tidak diunggah ke server. Menghapus data browser dapat menghapus project lokal.</p>
+    </section>
 
     <section id="viewDash" class="dash" aria-label="Dashboard pengaturan" hidden>
       <div class="panel">
@@ -198,9 +208,11 @@
 <!-- Muxer MP4/WebM (MIT) dimuat sebagai skrip klasik sebelum modul aplikasi -->
 <script src="vendor/mp4-muxer.js"></script>
 <script src="vendor/webm-muxer.js"></script>
+<script type="module" src="./project-dashboard.js"></script>
 <script type="module">
   import init from './pkg/kartu_musik.js';
   init().then(function () {
+    window.dispatchEvent(new Event('kartu-musik-ready'));
     var b = document.getElementById('boot'); if (b) b.remove();
   }).catch(function (e) {
     console.error(e);
