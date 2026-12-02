@@ -588,7 +588,11 @@ pub fn paint_bg_ui(a: &App) {
 
 pub fn show_view(app: &Shared, player: bool) {
     app.borrow_mut().view_player = player;
-    dom::set_hidden("viewDash", player);
+    let project_active = dom::document()
+        .document_element()
+        .and_then(|e| e.get_attribute("data-project-active"))
+        .as_deref() == Some("true");
+    dom::set_hidden("viewDash", player || !project_active);
     dom::set_hidden("viewPlayer", !player);
     let (on, off) = if player {
         ("st2", "st1")
