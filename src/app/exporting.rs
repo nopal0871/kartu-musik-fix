@@ -93,7 +93,18 @@ fn start_export(app: &Shared) {
         let mut result: Result<(Blob, String), ExportError> =
             Err(ExportError::Failed("Video gagal dibuat. Coba lagi.".into()));
         let mut fallback = true;
-        if let Some(pick) = fast::pick(&job).await {
+        let has_animated_cover = job
+            .scene
+            .art
+            .as_ref()
+            .map(|img| img.animated)
+            .unwrap_or(false);
+        // Native HTMLImageElement GIF animation follows wall-clock time. The offline
+        // WebCodecs path renders faster than real time, so it cannot sample GIF frames
+        // at the correct timestamps. Use MediaRecorder for animated covers.
+        if has_animated_cover {
+            toast("Cover GIF: ekspor real-time digunakan agar animasinya tetap sinkron.");
+        } else if let Some(pick) = fast::pick(&job).await {
             let wake = JsFuture::from(bridge::request_wake_lock())
                 .await
                 .unwrap_or(wasm_bindgen::JsValue::NULL);
