@@ -225,7 +225,9 @@ impl App {
             let (w, h) = self.orient.dims(PREVIEW_SHORT);
             self.r_prev
                 .draw(&self.prev_ctx, w, h, &*tpl, &self.scene, &f, self.orient);
-            self.draw_thumbs();
+            if !self.scene.art.as_ref().map(|img| img.animated).unwrap_or(false) {
+                self.draw_thumbs();
+            }
         }
     }
 
